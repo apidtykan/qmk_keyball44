@@ -152,8 +152,13 @@ typedef union {
 #if KEYBALL_SCROLLSNAP_ENABLE == 2
         uint8_t ssnap : 2; // scroll snap mode
 #endif
+        // High bit of the scroll divider (values 8..15). Kept as the last field
+        // so the layout of older saved configs is unchanged (this bit reads 0).
+        uint8_t sdiv_hi : 1;
     };
 } keyball_config_t;
+
+_Static_assert(sizeof(keyball_config_t) == sizeof(uint32_t), "keyball_config_t must fit in eeconfig_kb (32 bits)");
 
 typedef struct {
     uint8_t ballcnt; // count of balls: support only 0 or 1, for now
@@ -269,9 +274,9 @@ uint8_t keyball_get_scroll_div(void);
 /// dividing it by a scroll divider.  The actual denominator is determined by
 /// the following formula:
 ///
-///   denominator = 2 ^ (div - 1) ^2
+///   denominator = 2 ^ (div - 1) * KEYBALL_SCROLL_EXTRA_DIV
 ///
-/// Valid values are between 1 and 7, KEYBALL_SCROLL_DIV_DEFAULT is used when 0
+/// Valid values are between 1 and 15, KEYBALL_SCROLL_DIV_DEFAULT is used when 0
 /// is specified.
 void keyball_set_scroll_div(uint8_t div);
 

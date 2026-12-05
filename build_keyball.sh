@@ -18,8 +18,8 @@ if [ -f "$FIRMWARE" ]; then
     echo ""
     echo "To flash:"
     echo "  1. Put keyboard half in bootloader mode (double-tap reset)"
-    echo "  2. Run: cp $FIRMWARE /Volumes/RPI-RP2/"
-    echo "  3. Repeat for other half"
+    echo "  2. Copy $FIRMWARE onto the RPI-RP2 drive that appears"
+    echo "  3. Repeat for the other half (see KEYBALL44_MANUAL.md, section 4)"
 else
     echo "Build failed!"
     exit 1

@@ -162,17 +162,21 @@ __attribute__((weak)) void keyball_on_apply_motion_to_mouse_move(report_mouse_t 
 
 __attribute__((weak)) void keyball_on_apply_motion_to_mouse_scroll(report_mouse_t *report, report_mouse_t *output, bool is_left) {
     // Accumulate motion so slow movement eventually scrolls (remainder carried across reports).
-    static int16_t accum_x_left, accum_y_left, accum_x_right, accum_y_right;
-    int16_t *ax = is_left ? &accum_x_left : &accum_x_right;
-    int16_t *ay = is_left ? &accum_y_left : &accum_y_right;
-    *ax += (int16_t)report->x;
-    *ay += (int16_t)report->y;
+    // 32-bit: with scroll_div up to 15 the divisor reaches 2^14 * EXTRA_DIV, which overflows int16.
+    static int32_t accum_x_left, accum_y_left, accum_x_right, accum_y_right;
+    int32_t *ax = is_left ? &accum_x_left : &accum_x_right;
+    int32_t *ay = is_left ? &accum_y_left : &accum_y_right;
+    *ax += report->x;
+    *ay += report->y;
 
-    int16_t div = (1 << (keyball_get_scroll_div() - 1)) * KEYBALL_SCROLL_EXTRA_DIV;
-    int16_t x   = *ax / div;
-    *ax -= x * div;
-    int16_t y   = *ay / div;
-    *ay -= y * div;
+    int32_t div = ((int32_t)1 << (keyball_get_scroll_div() - 1)) * KEYBALL_SCROLL_EXTRA_DIV;
+    int32_t qx  = *ax / div;
+    *ax -= qx * div;
+    int32_t qy  = *ay / div;
+    *ay -= qy * div;
+    // Quotient is tiny unless div is small and motion huge; clamp before the int16 power curve.
+    int16_t x = qx > INT16_MAX ? INT16_MAX : qx < INT16_MIN ? INT16_MIN : (int16_t)qx;
+    int16_t y = qy > INT16_MAX ? INT16_MAX : qy < INT16_MIN ? INT16_MIN : (int16_t)qy;
     x = apply_power_curve(x, KEYBALL_SCROLL_ACCEL_EXPONENT, KEYBALL_SCROLL_ACCEL_SCALE);
     y = apply_power_curve(y, KEYBALL_SCROLL_ACCEL_EXPONENT, KEYBALL_SCROLL_ACCEL_SCALE);
 
@@ -371,7 +375,8 @@ void keyball_oled_render_ballinfo(void) {
 
     // indicate scroll divider:
     oled_write_P(PSTR(" \xC0\xC1"), false);
-    oled_write_char('0' + keyball_get_scroll_div(), false);
+    // One hex digit so 10..15 show as A..F.
+    oled_write_char("0123456789ABCDEF"[keyball_get_scroll_div() & 0x0F], false);
 #endif
 }
 
@@ -525,7 +530,7 @@ void keyboard_post_init_kb(void) {
             c.cpi = CPI_DEFAULT;
         }
         keyball_set_cpi(c.cpi);
-        keyball_set_scroll_div(c.sdiv);
+        keyball_set_scroll_div(c.sdiv | (c.sdiv_hi << 3));
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
         set_auto_mouse_enable(c.amle);
         set_auto_mouse_timeout(c.amlto == 0 ? AUTO_MOUSE_TIME : (c.amlto + 1) * AML_TIMEOUT_QU);
@@ -626,7 +631,8 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
             case KBC_SAVE: {
                 keyball_config_t c = {
                     .cpi   = keyball.cpi_value,
-                    .sdiv  = keyball.scroll_div,
+                    .sdiv    = keyball.scroll_div & 0x07,
+                    .sdiv_hi = (keyball.scroll_div >> 3) & 0x01,
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
                     .amle  = get_auto_mouse_enable(),
                     .amlto = (get_auto_mouse_timeout() / AML_TIMEOUT_QU) - 1,

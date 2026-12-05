@@ -230,15 +230,15 @@
 
 | Keycode | Description |
 |---------|-------------|
-| `RGB_TOG` | Toggle RGB on/off |
-| `RGB_MOD` | Next RGB mode |
-| `RGB_RMOD` | Previous RGB mode |
-| `RGB_HUI` | Increase hue |
-| `RGB_HUD` | Decrease hue |
-| `RGB_SAI` | Increase saturation |
-| `RGB_SAD` | Decrease saturation |
-| `RGB_VAI` | Increase brightness |
-| `RGB_VAD` | Decrease brightness |
+| `UG_TOGG` | Toggle RGB on/off |
+| `UG_NEXT` | Next RGB mode |
+| `UG_PREV` | Previous RGB mode |
+| `UG_HUEU` | Increase hue |
+| `UG_HUED` | Decrease hue |
+| `UG_SATU` | Increase saturation |
+| `UG_SATD` | Decrease saturation |
+| `UG_VALU` | Increase brightness |
+| `UG_VALD` | Decrease brightness |
 
 ---
 
