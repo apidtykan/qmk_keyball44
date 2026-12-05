@@ -35,9 +35,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TAP_CODE_DELAY 5
 
-// Scroll: extra div slows all levels (div 1 at 4x = effective div 4). Tune with SCRL_DVI/SCRL_DVD + KBC_SAVE.
-#define KEYBALL_SCROLL_DIV_DEFAULT 4
-#define KEYBALL_SCROLL_EXTRA_DIV 4
+// Scroll: higher = slower. Full finger ≈ 1 page, ~5 mm ≈ several lines. Tune with SCRL_DVI/SCRL_DVD + KBC_SAVE.
+#define KEYBALL_SCROLL_DIV_DEFAULT 5
+#define KEYBALL_SCROLL_EXTRA_DIV 16
+
+// Scroll smoothing: cap 2 = line-by-line in editors (small steps per report). Sub-linear exponent compresses fast flicks.
+#define KEYBALL_SCROLL_MAX_PER_REPORT 2
+#define KEYBALL_SCROLL_ACCEL_EXPONENT 78
+#define KEYBALL_SCROLL_ACCEL_SCALE 100
 
 // Pointer: linear (100).
 #define KEYBALL_POINTER_ACCEL_EXPONENT 100
